@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Productos Premium | Diplomado Desarrollo Web</title>
+    
+    <!-- Fuentes de Google: Outfit para un look moderno y profesional -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- Vinculación de estilos externos con control de caché -->
+    <link rel="stylesheet" href="styles.css?v=1.1">
+    
+    <style>
+        /* BLOQUEO DE EMERGENCIA SOCIAL: Asegura que el dashboard y modales sean invisibles antes de ingresar */
+        #dashboard-section, .modal { display: none !important; }
+        #dashboard-section.active, .modal.active { display: flex !important; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. SECCIÓN DE AUTENTICACIÓN (LOGIN) -->
+    <!-- Utiliza <section> para una semántica correcta de HTML5 -->
+    <section id="login-section" class="screen active">
+        <div class="login-card">
+            <h1>Bienvenido</h1>
+            <p>Ingresa para gestionar tus productos de electrónica</p>
+            
+            <!-- Mensaje de error dinámico (se activa mediante JS) -->
+            <div id="login-error" class="error-message">Usuario o contraseña incorrectos</div>
+            
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="user-field">Usuario</label>
+                    <input type="text" id="user-field" placeholder="admin" required>
+                </div>
+                <div class="input-group">
+                    <label for="pass-field">Contraseña</label>
+                    <input type="password" id="pass-field" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-primary">Iniciar Sesión</button>
+            </form>
+            
+            <p style="margin-top: 1.5rem; font-size: 0.8rem; color: #94a3b8;">Acceso: admin / administrador</p>
+        </div>
+    </section>
+
+    <!-- 2. DISEÑO DEL DASHBOARD (PANEL DE CONTROL) -->
+    <section id="dashboard-section" class="screen">
+        <!-- Header semántico con acciones globales -->
+        <header class="main-header">
+            <h2>Inventario</h2>
+            <div class="header-actions">
+                <button id="open-add-modal" class="btn-header">+ Añadir</button>
+                <button id="open-cart-modal" class="btn-header btn-cart">
+                    <span>Carrito</span>
+                    <span class="cart-count">0</span>
+                </button>
+                <button onclick="location.reload()" class="btn-header btn-logout">Salir</button>
+            </div>
+        </header>
+        
+        <!-- Contenedor del listado de productos -->
+        <main class="container">
+            <div class="display-header">
+                <h3 id="items-count">Cargando artículos...</h3>
+                <p>Gestiona tus dispositivos electrónicos con facilidad y estilo.</p>
+            </div>
+            
+            <!-- Cuadrícula dinámica donde se inyectan las tarjetas mediante JS -->
+            <div id="product-grid" class="product-grid">
+                <!-- El contenido se genera automáticamente -->
+            </div>
+        </main>
+    </section>
+
+    <!-- 3. VENTANA MODAL: REGISTRO DE NUEVOS PRODUCTOS -->
+    <div id="add-modal" class="modal">
+        <div class="modal-content">
+            <div class="badge-info">REGISTRO DE DISPOSITIVOS</div>
+            <h3>Nuevo Producto</h3>
+            
+            <form id="product-form" class="modal-form">
+                <div class="input-group">
+                    <label for="p-title">Nombre del Dispositivo</label>
+                    <input type="text" id="p-title" placeholder="Ej: MacBook M3" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="input-group">
+                        <label for="p-price">Precio (COP)</label>
+                        <input type="number" id="p-price" placeholder="0" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="p-coupon">Cupón de Descuento</label>
+                        <input type="text" id="p-coupon" placeholder="DESC50">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="p-img">URL de Imagen (4K)</label>
+                    <input type="url" id="p-img" placeholder="https://..." required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="p-desc">Características Técnicas</label>
+                    <textarea id="p-desc" rows="2" placeholder="Detalles del equipo..." required></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" id="close-add-modal" class="btn-action btn-edit">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. VENTANA MODAL: EDITOR DE PRODUCTOS EXISTENTES -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="badge-info">EDITOR DE INVENTARIO</div>
+            <h3>Actualizar Datos</h3>
+            
+            <form id="edit-form" class="modal-form">
+                <!-- Campo oculto para rastrear qué ID estamos editando -->
+                <input type="hidden" id="e-id">
+                
+                <div class="input-group">
+                    <label for="e-title">Nombre</label>
+                    <input type="text" id="e-title" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="input-group">
+                        <label for="e-price">Precio</label>
+                        <input type="number" id="e-price" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Estado</label>
+                        <input type="text" value="En Stock" disabled style="opacity:0.5;">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="e-img">Imagen (URL)</label>
+                    <input type="url" id="e-img" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="e-desc">Descripción</label>
+                    <textarea id="e-desc" rows="2" required></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" id="close-edit-modal" class="btn-action btn-edit">Cancelar</button>
+                    <button type="submit" class="btn-primary">Actualizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. MODAL: CARRITO DE COMPRA / SIMULADOR DE VENTA -->
+    <div id="cart-modal" class="modal">
+        <div class="modal-content cart-modal-content">
+            <div class="badge-info">SIMULADOR DE VENTA</div>
+            <h3>Tu Carrito</h3>
+            
+            <div id="cart-items" class="cart-items-list">
+                <!-- Se inyectan productos del carrito aquí -->
+            </div>
+
+            <div class="cart-footer">
+                <div class="cart-summary">
+                    <div class="summary-line">
+                        <span>Subtotal:</span>
+                        <span id="cart-subtotal">$0</span>
+                    </div>
+                    <div class="summary-line discount-text">
+                        <span>Descuento (50%):</span>
+                        <span id="cart-discount">-$0</span>
+                    </div>
+                    <div class="summary-line total-line">
+                        <span>Total Final:</span>
+                        <span id="cart-total">$0</span>
+                    </div>
+                </div>
+
+                <div class="cart-coupon-area">
+                    <input type="text" id="cart-coupon" placeholder="CUPÓN (Ej: DESC50)">
+                    <button id="apply-cart-coupon" class="btn-primary-sm">Aplicar</button>
+                </div>
+
+                <div class="modal-actions">
+                    <button id="close-cart-modal" class="btn-action btn-edit">Cerrar</button>
+                    <button class="btn-primary" onclick="alert('¡Simulación de Compra Exitosa!')">Finalizar Compra</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carga de lógica de JavaScript al final para optimizar el rendimiento -->
+    <script src="script.js"></script>
+</body>
+</html>
